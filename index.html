@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>Quiz Trabalhista e Previdenciário</title>
+<style>
+:root{--ink:#171717;--muted:#707070;--paper:#f4f1eb;--card:#fff;--line:#e6e1d8;--accent:#b78a50;--green:#19734a;--red:#b33b37}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:18px clamp(18px,5vw,56px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-family:Georgia,serif;font-size:clamp(19px,3vw,26px);font-weight:700;letter-spacing:-.5px}.brand small{display:block;font:600 10px/1.4 system-ui;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+main{width:min(760px,calc(100% - 28px));margin:34px auto 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,42px);box-shadow:0 14px 40px #21190d0a}
+.kicker{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+h1{font:700 clamp(34px,7vw,54px)/1.02 Georgia,serif;letter-spacing:-1.8px;margin:16px 0}
+h2{font:700 clamp(26px,5vw,36px)/1.1 Georgia,serif;margin:12px 0 18px}
+p{color:var(--muted);line-height:1.65}
+.field{display:grid;gap:8px;margin:24px 0 14px}label{font-weight:700;font-size:14px}input{width:100%;padding:15px 16px;border:1px solid #d7d2ca;border-radius:12px;font:inherit;background:#fff}
+button{border:0;border-radius:999px;padding:15px 22px;font:700 15px system-ui;cursor:pointer;transition:.15s}
+button:focus-visible,input:focus-visible{outline:3px solid #c9a46d;outline-offset:3px}
+.primary{background:var(--ink);color:white;width:100%;margin-top:12px}.primary:hover{background:#343434}.secondary{background:#f3f0eb;color:var(--ink);border:1px solid var(--line)}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px;font-size:13px;color:var(--muted);font-weight:700}
+.progress{height:7px;background:#eee9e1;border-radius:20px;overflow:hidden;margin:12px 0 24px}.progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.timer{font-variant-numeric:tabular-nums;color:var(--ink);background:#f3f0eb;padding:8px 12px;border-radius:30px}
+.question{font-size:clamp(20px,4vw,25px);line-height:1.35;font-weight:750;margin:0 0 22px}
+.answers{display:grid;gap:11px}.answer{width:100%;border:1px solid var(--line);background:white;border-radius:14px;text-align:left;padding:16px;display:flex;gap:12px;align-items:flex-start;font-weight:600;line-height:1.45}.answer:hover:not(:disabled){border-color:var(--accent);background:#fcfaf6}.letter{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f1ede6;font-size:12px}
+.answer.correct{border-color:#8fc3a7;background:#eff8f2}.answer.wrong{border-color:#dfa09c;background:#fff3f2}.answer:disabled{cursor:default}
+.feedback{margin-top:18px;padding:16px;border-radius:14px;line-height:1.55;background:#f5f2ec}.feedback.good{background:#eff8f2}.feedback.bad{background:#fff3f2}.feedback strong{display:block;margin-bottom:5px}
+.actions{display:flex;gap:10px;margin-top:18px}.actions button{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.stat{background:#f5f2ec;border-radius:14px;padding:15px;text-align:center}.stat b{display:block;font-size:25px}.stat span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted)}
+.hidden{display:none!important}.note{font-size:12px;margin-top:22px}.bonus{display:inline-block;background:#f6ead8;color:#805b2c;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:800;letter-spacing:.6px;margin-bottom:12px}
+footer{text-align:center;color:#89837a;font-size:12px;padding:0 18px 30px}
+@media(max-width:480px){header{padding:15px 18px}.stats{gap:7px}.stat{padding:12px 5px}.stat b{font-size:21px}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand">Quiz Trabalhista e Previdenciário<small>Aprendizagem • prática • conhecimento</small></div><span class="kicker">Edição 01</span></header>
+<main>
+<section id="start" class="panel">
+  <div class="kicker">Avaliação interativa</div>
+  <h1>Teste seus conhecimentos.</h1>
+  <p>Responda às questões sobre retenção previdenciária, confira as justificativas e acompanhe seu resultado. Cada pergunta tem 30 segundos.</p>
+  <div class="field"><label for="student">Nome do participante</label><input id="student" maxlength="60" placeholder="Digite seu nome" autocomplete="name"></div>
+  <button class="primary" id="startBtn">Começar o quiz</button>
+  <p class="note">São 9 questões técnicas e 1 questão bônus. As respostas são embaralhadas a cada partida.</p>
+</section>
+
+<section id="game" class="panel hidden">
+  <div class="topline"><span id="counter">PERGUNTA 1 DE 10</span><span class="timer">⏱ <span id="time">30</span>s</span></div>
+  <div class="progress"><span id="bar"></span></div>
+  <div id="bonusTag" class="bonus hidden">QUESTÃO BÔNUS</div>
+  <p id="question" class="question"></p>
+  <div id="answers" class="answers"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <div class="actions"><button id="nextBtn" class="primary hidden">Próxima pergunta</button></div>
+</section>
+
+<section id="result" class="panel hidden">
+  <div class="kicker">Resultado da partida</div><h2 id="resultTitle">Quiz concluído</h2>
+  <p id="resultText"></p>
+  <div class="stats">
+    <div class="stat"><b id="score">0</b><span>Pontos</span></div>
+    <div class="stat"><b id="hits">0/10</b><span>Acertos</span></div>
+    <div class="stat"><b id="percent">0%</b><span>Desempenho</span></div>
+  </div>
+  <h3>Ranking neste dispositivo</h3>
+  <p class="note">O ranking fica salvo apenas neste navegador e aparelho. Não é um ranking compartilhado entre todos os alunos.</p>
+  <div id="ranking"></div>
+  <button class="primary" id="againBtn">Jogar novamente</button>
+</section>
+</main>
+<footer>Material de apoio educacional • Quiz Trabalhista e Previdenciário</footer>
+<script>
+const questions = [
+{q:"Sobre o conceito de cessão de mão de obra previsto no art. 108 da IN RFB nº 2.110/2022, assinale a correta.",a:[
+"Exige execução da atividade-fim da contratante.",
+"Exige poder de direção direta do tomador.",
+"Envolve colocação de trabalhadores à disposição para serviços contínuos, nas dependências da contratante ou de terceiros.",
+"Só o fato de ser nas dependências da contratante já caracteriza a cessão."
+],c:2,e:"O art. 108 abrange serviços contínuos relacionados ou não à atividade-fim e executados nas dependências da contratante ou de terceiros. O § 2º afasta a necessidade de poder de gerência ou direção do tomador."},
+{q:"A empreitada, para fins da IN RFB nº 2.110/2022, caracteriza-se principalmente por:",a:[
+"Cessão permanente de empregados, sem considerar a primazia da realidade.",
+"Execução contratual de tarefa, obra ou serviço por preço ajustado, visando a um resultado predeterminado e específico.",
+"Contratação exclusiva de trabalhadores temporários.",
+"Serviço necessariamente realizado no estabelecimento do tomador, sem materiais."
+],c:1,e:"O art. 109 define empreitada como execução de tarefa, obra ou serviço por preço ajustado, com ou sem materiais/equipamentos, tendo por objeto um resultado pretendido."},
+{q:"A retenção previdenciária do art. 110 da IN RFB nº 2.110/2022 aplica-se:",a:[
+"A toda nota fiscal de serviço, sem exceção.",
+"Às contratações por cessão de mão de obra ou empreitada, observados os serviços, as condições necessárias para sua caracterização e as exceções previstas na IN.",
+"A qualquer empresa que possua empregados.",
+"Apenas a tomadores públicos."
+],c:1,e:"Não se retém indistintamente sobre todo serviço. É necessário examinar a modalidade contratual, o enquadramento do serviço e as condições ou exceções da IN."},
+{q:"Uma empresa do Simples Nacional afirma que, independentemente do anexo, nunca está sujeita à retenção previdenciária. Qual análise é adequada?",a:[
+"A afirmação vale para todas as atividades.",
+"Deve-se verificar a atividade e o anexo; empresas do Anexo IV podem estar sujeitas à retenção nas hipóteses previstas.",
+"Todas as empresas do Simples sofrem retenção em qualquer serviço.",
+"O Simples dispensa a análise do tipo de contrato."
+],c:1,e:"O art. 166 trata das empresas do Anexo IV, observados os serviços e as condições previstos na norma. Não se deve generalizar a dispensa ou a incidência para todo o Simples."},
+{q:"Sobre materiais e equipamentos na base de cálculo da retenção, assinale a correta.",a:[
+"Todo material pode ser excluído automaticamente.",
+"A dedução independe de contrato e documentação.",
+"A dedução depende dos requisitos previstos na norma e da documentação pertinente; o abatimento não é automático.",
+"A base de cálculo é sempre o lucro do prestador."
+],c:2,e:"A base deve ser apurada conforme a IN RFB nº 2.110/2022. A alegação de custos não basta: é necessário observar os requisitos normativos e documentais para deduções."},
+{q:"Na EFD-Reinf, quais eventos são utilizados para escrituração pelo prestador e pelo tomador do serviço?",a:[
+"R-2010: serviços tomados; R-2020: serviços prestados, nos casos abrangidos.",
+"R-2010: folha de pagamento; R-2020: desligamento.",
+"R-2010: IRRF; R-2020: FGTS.",
+"Ambos são eventos exclusivos da DCTFWeb."
+],c:0,e:"O R-2010 registra retenções sobre serviços tomados mediante cessão de mão de obra ou empreitada; o R-2020 registra retenções sobre serviços prestados, nos casos abrangidos."},
+{q:"Uma nota fiscal de R$ 30.000,00 está integralmente sujeita à retenção, sem deduções. Considerando a alíquota de 11%, qual o valor após descontar apenas a retenção?",a:[
+"R$ 26.700,00",
+"R$ 27.000,00",
+"R$ 28.900,00",
+"R$ 33.300,00"
+],c:0,e:"Retenção: R$ 30.000,00 × 11% = R$ 3.300,00. Valor após essa retenção: R$ 30.000,00 − R$ 3.300,00 = R$ 26.700,00."},
+{q:"Qual é o tratamento geral da retenção na EFD-Reinf e na DCTFWeb?",a:[
+"Só o prestador informa; o tomador não declara débito.",
+"O tomador informa os serviços tomados e a retenção, podendo gerar débito na sua DCTFWeb; o prestador informa a retenção sofrida para cruzamento das informações.",
+"A retenção é informada exclusivamente no eSocial.",
+"A nota fiscal substitui a escrituração digital."
+],c:1,e:"A retenção efetuada pelo tomador pode gerar débito na DCTFWeb do tomador; para o prestador, a retenção sofrida pode gerar crédito vinculável. A nota fiscal não substitui as obrigações digitais."},
+{q:"Sobre o destaque da retenção na nota fiscal ou fatura, assinale a correta.",a:[
+"Reduz o valor bruto da nota.",
+"É apenas controle interno e nunca aparece no documento fiscal.",
+"Identifica a retenção para a Previdência Social, sem alterar o valor bruto da nota ou fatura, com destaque individualizado.",
+"É sempre dispensado em empreitadas."
+],c:2,e:"O art. 121 da IN RFB nº 2.110/2022 disciplina o destaque. A retenção funciona como parcela dedutível no pagamento, sem alterar o valor bruto documentado."},
+{q:"Qual é o melhor time do Brasil?",a:["Vilaaaa","moxé","Mengão","REMO"],c:0,e:"Questão bônus de descontração, mantida conforme o material enviado. A alternativa indicada como correta no PDF é “Vilaaaa”.",bonus:true}
+];
+const $=id=>document.getElementById(id);
+let player="",round=[],idx=0,score=0,hits=0,timer=null,remaining=30,locked=false;
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){["start","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function start(){player=$("student").value.trim()||"Participante";round=shuffle(questions);idx=0;score=0;hits=0;show("game");render()}
+$("startBtn").onclick=start;$("againBtn").onclick=()=>{ $("student").value=player;start() };
+function render(){
+ locked=false;remaining=30;$("time").textContent=remaining;$("counter").textContent=`PERGUNTA ${idx+1} DE ${round.length}`;$("bar").style.width=`${idx/round.length*100}%`;
+ const item=round[idx];$("question").textContent=item.q;$("bonusTag").classList.toggle("hidden",!item.bonus);
+ $("feedback").className="feedback hidden";$("feedback").textContent="";$("nextBtn").classList.add("hidden");
+ const answers=$("answers");answers.innerHTML="";
+ const mapped=item.a.map((t,i)=>({t,correct:i===item.c}));const order=shuffle(mapped);
+ order.forEach((o,i)=>{const b=document.createElement("button");b.className="answer";b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span></span>`;b.querySelector("span:last-child").textContent=o.t;b.onclick=()=>choose(b,o,item);answers.appendChild(b)});
+ clearInterval(timer);timer=setInterval(()=>{remaining--; $("time").textContent=remaining;if(remaining<=0){clearInterval(timer);choose(null,null,item,true)}},1000);
+}
+function choose(button,choice,item,timeout=false){
+ if(locked)return;locked=true;clearInterval(timer);const correct=!!choice&&choice.correct;
+ if(correct){hits++;score+=item.bonus?50:100}
+ [...$("answers").children].forEach(b=>{b.disabled=true;const label=b.querySelector("span:last-child").textContent;const answerIndex=item.a.indexOf(label);if(answerIndex===item.c)b.classList.add("correct");else if(button===b&&!correct)b.classList.add("wrong")});
+ const fb=$("feedback");fb.className="feedback "+(correct?"good":"bad");
+ fb.innerHTML=`<strong>${timeout?"Tempo esgotado.":correct?"Resposta correta.":"Resposta incorreta."}</strong>`;
+ const p=document.createElement("p");p.textContent=`${timeout?"O tempo terminou. ": ""}${item.e}`;fb.appendChild(p);fb.classList.remove("hidden");
+ $("nextBtn").textContent=idx===round.length-1?"Ver resultado":"Próxima pergunta";$("nextBtn").classList.remove("hidden");
+}
+$("nextBtn").onclick=()=>{if(idx<round.length-1){idx++;render()}else finish()};
+function finish(){
+ clearInterval(timer);show("result");$("bar").style.width="100%";$("score").textContent=score;$("hits").textContent=`${hits}/10`;$("percent").textContent=`${Math.round(hits/10*100)}%`;
+ $("resultTitle").textContent=hits>=8?"Excelente desempenho!":hits>=5?"Bom trabalho!":"Continue praticando.";
+ $("resultText").textContent=`${player}, você concluiu o quiz e acertou ${hits} de 10 questões.`;
+ const key="quizTrabPrevRanking";let data=[];try{data=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+ data.push({name:player,score,hits,date:new Date().toLocaleDateString("pt-BR")});data.sort((a,b)=>b.score-a.score||b.hits-a.hits);data=data.slice(0,10);localStorage.setItem(key,JSON.stringify(data));
+ const table=document.createElement("table");table.innerHTML="<thead><tr><th>Participante</th><th>Acertos</th><th>Pontos</th></tr></thead>";
+ const tbody=document.createElement("tbody");data.forEach(row=>{const tr=document.createElement("tr");[row.name,`${row.hits}/10`,row.score].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);$("ranking").innerHTML="";$("ranking").appendChild(table);
+}
+</script>
+</body>
+</html>
