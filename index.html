@@ -60,6 +60,7 @@ footer{text-align:center;color:#89837a;font-size:12px;padding:0 18px 30px}
 <section id="result" class="panel hidden">
   <div class="kicker">Resultado da partida</div><h2 id="resultTitle">Quiz concluído</h2>
   <p id="resultText"></p>
+  <p id="saveStatus" class="note" aria-live="polite">Enviando resultado para registro...</p>
   <div class="stats">
     <div class="stat"><b id="score">0</b><span>Pontos</span></div>
     <div class="stat"><b id="hits">0/10</b><span>Acertos</span></div>
@@ -131,10 +132,12 @@ const questions = [
 {q:"Qual é o melhor time do Brasil?",a:["Vilaaaa","moxé","Mengão","REMO"],c:0,e:"Questão bônus de descontração, mantida conforme o material enviado. A alternativa indicada como correta no PDF é “Vilaaaa”.",bonus:true}
 ];
 const $=id=>document.getElementById(id);
-let player="",round=[],idx=0,score=0,hits=0,timer=null,remaining=30,locked=false;
+const SUPABASE_URL="https://rfjmgjqwxnejypbgltgt.supabase.co";
+const SUPABASE_KEY="sb_publishable_vYG2z1HQw9T8PPNmPwaFiw_7KrxfAyW";
+let player="",round=[],idx=0,score=0,hits=0,timer=null,remaining=30,locked=false,attemptAnswers=[];
 function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function show(id){["start","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-function start(){player=$("student").value.trim()||"Participante";round=shuffle(questions);idx=0;score=0;hits=0;show("game");render()}
+function start(){player=$("student").value.trim()||"Participante";round=shuffle(questions);idx=0;score=0;hits=0;attemptAnswers=[];show("game");render()}
 $("startBtn").onclick=start;$("againBtn").onclick=()=>{ $("student").value=player;start() };
 function render(){
  locked=false;remaining=30;$("time").textContent=remaining;$("counter").textContent=`PERGUNTA ${idx+1} DE ${round.length}`;$("bar").style.width=`${idx/round.length*100}%`;
@@ -148,6 +151,8 @@ function render(){
 function choose(button,choice,item,timeout=false){
  if(locked)return;locked=true;clearInterval(timer);const correct=!!choice&&choice.correct;
  if(correct){hits++;score+=item.bonus?50:100}
+ const selectedAnswer=choice?choice.t:null;
+ attemptAnswers.push({question_number:idx+1,question:item.q,selected_answer:selectedAnswer,correct_answer:item.a[item.c],is_correct:correct,timed_out:timeout,bonus:!!item.bonus});
  [...$("answers").children].forEach(b=>{b.disabled=true;const label=b.querySelector("span:last-child").textContent;const answerIndex=item.a.indexOf(label);if(answerIndex===item.c)b.classList.add("correct");else if(button===b&&!correct)b.classList.add("wrong")});
  const fb=$("feedback");fb.className="feedback "+(correct?"good":"bad");
  fb.innerHTML=`<strong>${timeout?"Tempo esgotado.":correct?"Resposta correta.":"Resposta incorreta."}</strong>`;
@@ -155,14 +160,27 @@ function choose(button,choice,item,timeout=false){
  $("nextBtn").textContent=idx===round.length-1?"Ver resultado":"Próxima pergunta";$("nextBtn").classList.remove("hidden");
 }
 $("nextBtn").onclick=()=>{if(idx<round.length-1){idx++;render()}else finish()};
-function finish(){
+async function finish(){
  clearInterval(timer);show("result");$("bar").style.width="100%";$("score").textContent=score;$("hits").textContent=`${hits}/10`;$("percent").textContent=`${Math.round(hits/10*100)}%`;
  $("resultTitle").textContent=hits>=8?"Excelente desempenho!":hits>=5?"Bom trabalho!":"Continue praticando.";
  $("resultText").textContent=`${player}, você concluiu o quiz e acertou ${hits} de 10 questões.`;
+ $("saveStatus").textContent="Registrando seu resultado...";
  const key="quizTrabPrevRanking";let data=[];try{data=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
  data.push({name:player,score,hits,date:new Date().toLocaleDateString("pt-BR")});data.sort((a,b)=>b.score-a.score||b.hits-a.hits);data=data.slice(0,10);localStorage.setItem(key,JSON.stringify(data));
  const table=document.createElement("table");table.innerHTML="<thead><tr><th>Participante</th><th>Acertos</th><th>Pontos</th></tr></thead>";
  const tbody=document.createElement("tbody");data.forEach(row=>{const tr=document.createElement("tr");[row.name,`${row.hits}/10`,row.score].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);$("ranking").innerHTML="";$("ranking").appendChild(table);
+ try {
+   const response=await fetch(SUPABASE_URL+"/rest/v1/quiz_results",{
+     method:"POST",
+     headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
+     body:JSON.stringify({student_name:player,score:score,total_questions:round.length,answers:attemptAnswers})
+   });
+   if(!response.ok){const detail=await response.text();throw new Error(detail||"Falha ao salvar resultado");}
+   $("saveStatus").textContent="Resultado registrado com sucesso.";
+ } catch(error) {
+   console.error("Erro ao registrar resultado:",error);
+   $("saveStatus").textContent="Não foi possível registrar seu resultado online. Avise a professora.";
+ }
 }
 </script>
 </body>
