@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717"><title>Painel da Professora | Quiz Trabalhista e Previdenciário</title>
+<style>
+:root{--ink:#171717;--muted:#6d6d6d;--paper:#f4f1eb;--card:#fff;--line:#e6e1d8;--gold:#b78a50;--green:#19734a;--red:#b33b37}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:18px clamp(18px,5vw,56px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff}
+.brand{font:700 21px Georgia,serif}.brand small{display:block;font:700 10px system-ui;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-top:5px}
+main{width:min(1100px,calc(100% - 28px));margin:28px auto 60px}.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 35px #21190d08;margin-bottom:18px}
+h1,h2{font-family:Georgia,serif;margin:0 0 12px}h1{font-size:clamp(29px,5vw,42px)}h2{font-size:25px}p{color:var(--muted);line-height:1.55}
+label{font-size:14px;font-weight:700;display:block;margin:18px 0 7px}input{width:100%;padding:14px;border:1px solid #d7d2ca;border-radius:11px;font:inherit}
+button{border:0;border-radius:999px;padding:12px 18px;font:700 14px system-ui;cursor:pointer}.primary{background:var(--ink);color:#fff}.secondary{background:#f3f0eb;color:var(--ink);border:1px solid var(--line)}.danger{background:#fff0ef;color:var(--red)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted)}.hidden{display:none!important}.status{padding:12px 14px;background:#f5f2ec;border-radius:10px;margin-top:12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.stat{background:#f5f2ec;border-radius:13px;padding:15px}.stat b{display:block;font-size:25px;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:800;letter-spacing:.7px}
+.winner{border:2px solid var(--gold);background:#fffaf2}.winner-tag{display:inline-block;color:#805b2c;background:#f6ead8;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:900;letter-spacing:.8px;margin-bottom:8px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px;margin-top:12px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.rank{font-weight:900}.first{color:#9a6a25}.detail{background:#faf8f4;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.detail summary{font-weight:800;cursor:pointer}.answer{font-size:13px;line-height:1.5;padding:9px 0;border-bottom:1px solid var(--line)}.answer:last-child{border:0}.correct{color:var(--green);font-weight:800}.incorrect{color:var(--red);font-weight:800}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.brand{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Quiz Trabalhista e Previdenciário<small>Painel administrativo • acesso restrito</small></div><button id="logout" class="secondary hidden">Sair</button></header>
+<main>
+<section id="login" class="panel">
+<div class="muted" style="font-size:12px;font-weight:900;letter-spacing:1.5px">ÁREA DA PROFESSORA</div>
+<h1>Resultados e classificação</h1>
+<p>Informe o e-mail autorizado. Enviaremos um link de acesso seguro para abrir o painel.</p>
+<label for="email">E-mail da professora</label><input id="email" type="email" value="ana.paula.lobo.17@gmail.com" autocomplete="email">
+<div class="actions"><button id="sendLink" class="primary">Enviar link de acesso</button></div>
+<div id="loginStatus" class="status" role="status">Somente o e-mail autorizado poderá consultar os resultados.</div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel">
+<div class="winner-tag">CLASSIFICAÇÃO OFICIAL</div><h1>Ranking dos participantes</h1>
+<p>Critério: maior pontuação; em caso de empate, menor tempo de conclusão; persistindo o empate, envio mais antigo.</p>
+<div class="stats">
+<div class="stat"><b id="total">0</b><span>Partidas registradas</span></div>
+<div class="stat"><b id="participants">0</b><span>Participantes</span></div>
+<div class="stat"><b id="bestScore">—</b><span>Maior pontuação</span></div>
+<div class="stat"><b id="bestTime">—</b><span>Menor tempo</span></div>
+</div>
+<div class="actions"><button id="refresh" class="primary">Atualizar resultados</button><button id="csv" class="secondary">Exportar CSV</button></div>
+<div id="dashStatus" class="status">Carregando resultados...</div>
+</div>
+<div id="winnerCard" class="panel winner hidden"></div>
+<div class="panel">
+<h2>Todos os resultados</h2><div class="table-wrap"><table><thead><tr><th>Posição</th><th>Participante</th><th>Pontos</th><th>Acertos</th><th>Tempo</th><th>Envio</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<div class="panel"><h2>Respostas por participante</h2><p>Abra cada partida para conferir as respostas marcadas e o gabarito.</p><div id="details"></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL="https://rfjmgjqwxnejypbgltgt.supabase.co";
+const KEY="sb_publishable_vYG2z1HQw9T8PPNmPwaFiw_7KrxfAyW";
+const TEACHER="ana.paula.lobo.17@gmail.com";
+const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let currentRows=[];
+const $=id=>document.getElementById(id);
+function fmtTime(s){if(s===null||s===undefined||s==="")return "Não registrado";s=Number(s);return Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s"}
+function fmtDate(v){if(!v)return "—";return new Date(v).toLocaleString("pt-BR")}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function sortRows(a,b){return Number(b.score||0)-Number(a.score||0)||((a.elapsed_seconds??Number.MAX_SAFE_INTEGER)-(b.elapsed_seconds??Number.MAX_SAFE_INTEGER))||new Date(a.created_at)-new Date(b.created_at)}
+async function refresh(){
+ $("dashStatus").textContent="Atualizando classificação...";
+ const {data,error}=await client.from("quiz_results").select("id,student_name,score,total_questions,answers,created_at,elapsed_seconds").order("score",{ascending:false}).order("elapsed_seconds",{ascending:true,nullsFirst:false}).order("created_at",{ascending:true});
+ if(error){$("dashStatus").textContent="Erro ao consultar resultados: "+error.message;return}
+ currentRows=(data||[]).sort(sortRows);
+ $("total").textContent=currentRows.length;
+ $("participants").textContent=new Set(currentRows.map(x=>(x.student_name||"").trim().toLocaleLowerCase("pt-BR"))).size;
+ $("bestScore").textContent=currentRows.length?currentRows[0].score:"—";
+ const timed=currentRows.filter(x=>x.elapsed_seconds!==null&&x.elapsed_seconds!==undefined);
+ $("bestTime").textContent=timed.length?fmtTime(Math.min(...timed.map(x=>x.elapsed_seconds))):"—";
+ const first=currentRows[0];
+ if(first){$("winnerCard").classList.remove("hidden");$("winnerCard").innerHTML='<div class="winner-tag">1º LUGAR ATUAL</div><h2>'+esc(first.student_name)+'</h2><p><b>'+esc(first.score)+' pontos</b> • '+fmtTime(first.elapsed_seconds)+' • '+fmtDate(first.created_at)+'</p><p>O primeiro lugar é calculado pela pontuação e, em caso de empate, pelo menor tempo.</p>'}else{$("winnerCard").classList.add("hidden")}
+ $("rows").innerHTML=currentRows.map((r,i)=>'<tr><td class="rank '+(i===0?'first':'')+'">'+(i+1)+'º</td><td>'+esc(r.student_name)+'</td><td><b>'+esc(r.score)+'</b></td><td>'+esc(r.answers?.filter?.(a=>a.is_correct).length??"—")+'/'+esc(r.total_questions)+'</td><td>'+fmtTime(r.elapsed_seconds)+'</td><td>'+fmtDate(r.created_at)+'</td></tr>').join("");
+ $("details").innerHTML=currentRows.map((r,i)=>'<details class="detail"><summary>'+(i+1)+'º • '+esc(r.student_name)+' — '+esc(r.score)+' pontos — '+fmtTime(r.elapsed_seconds)+'</summary>'+((Array.isArray(r.answers)?r.answers:[]).map((a,j)=>'<div class="answer"><b>Questão '+esc(a.question_number??j+1)+':</b> '+esc(a.question)+'<br>Marcada: '+esc(a.selected_answer||"Sem resposta")+'<br>Gabarito: '+esc(a.correct_answer)+'<br><span class="'+(a.is_correct?'correct':'incorrect')+'">'+(a.is_correct?'Correta':'Incorreta / sem resposta')+'</span>'+(a.timed_out?' • Tempo esgotado':'')+'</div>').join("")||'<p class="muted">Esta partida não contém respostas detalhadas.</p>')+'</details>').join("");
+ $("dashStatus").textContent=currentRows.length+" partida(s) carregada(s). Classificação atualizada.";
+}
+$("sendLink").onclick=async()=>{const email=$("email").value.trim().toLowerCase();if(email!==TEACHER){$("loginStatus").textContent="Este e-mail não está autorizado.";return}
+ $("sendLink").disabled=true;$("loginStatus").textContent="Enviando link para seu e-mail...";
+ const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});
+ $("loginStatus").textContent=error?"Não foi possível enviar: "+error.message:"Link enviado. Abra o e-mail recebido neste mesmo aparelho e toque no link para entrar.";
+ $("sendLink").disabled=false;
+};
+$("refresh").onclick=refresh;
+$("logout").onclick=async()=>{await client.auth.signOut();location.reload()};
+$("csv").onclick=()=>{const head=["Posição","Participante","Pontos","Total de questões","Tempo em segundos","Data"];const lines=[head,...currentRows.map((r,i)=>[i+1,r.student_name,r.score,r.total_questions,r.elapsed_seconds??"",r.created_at])];const csv=lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="ranking-quiz-trabalhista.csv";a.click();URL.revokeObjectURL(a.href)};
+async function init(){const {data:{session}}=await client.auth.getSession();if(session?.user?.email?.toLowerCase()===TEACHER){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");await refresh()}else if(session){await client.auth.signOut()}}
+client.auth.onAuthStateChange((_event,session)=>{if(session?.user?.email?.toLowerCase()===TEACHER){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");refresh()}});
+init();
+</script>
+</body></html>
