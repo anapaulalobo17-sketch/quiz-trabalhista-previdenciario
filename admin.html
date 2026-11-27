@@ -53,10 +53,10 @@ button{border:0;border-radius:999px;padding:12px 18px;font:700 14px system-ui;cu
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const URL="https://rfjmgjqwxnejypbgltgt.supabase.co";
+const SUPABASE_URL="https://rfjmgjqwxnejypbgltgt.supabase.co";
 const KEY="sb_publishable_vYG2z1HQw9T8PPNmPwaFiw_7KrxfAyW";
 const TEACHER="ana.paula.lobo.17@gmail.com";
-const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const client=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let currentRows=[];
 const $=id=>document.getElementById(id);
 function fmtTime(s){if(s===null||s===undefined||s==="")return "Não registrado";s=Number(s);return Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s"}
@@ -87,7 +87,7 @@ $("sendLink").onclick=async()=>{const email=$("email").value.trim().toLowerCase(
 };
 $("refresh").onclick=refresh;
 $("logout").onclick=async()=>{await client.auth.signOut();location.reload()};
-$("csv").onclick=()=>{const head=["Posição","Participante","Pontos","Total de questões","Tempo em segundos","Data"];const lines=[head,...currentRows.map((r,i)=>[i+1,r.student_name,r.score,r.total_questions,r.elapsed_seconds??"",r.created_at])];const csv=lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="ranking-quiz-trabalhista.csv";a.click();URL.revokeObjectURL(a.href)};
+$("csv").onclick=()=>{const head=["Posição","Participante","Pontos","Total de questões","Tempo em segundos","Data"];const lines=[head,...currentRows.map((r,i)=>[i+1,r.student_name,r.score,r.total_questions,r.elapsed_seconds??"",r.created_at])];const csv=lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");const a=document.createElement("a");a.href=window.URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="ranking-quiz-trabalhista.csv";a.click();URL.revokeObjectURL(a.href)};
 async function init(){const {data:{session}}=await client.auth.getSession();if(session?.user?.email?.toLowerCase()===TEACHER){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");await refresh()}else if(session){await client.auth.signOut()}}
 client.auth.onAuthStateChange((_event,session)=>{if(session?.user?.email?.toLowerCase()===TEACHER){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");refresh()}});
 init();
